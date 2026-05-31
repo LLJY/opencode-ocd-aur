@@ -1,8 +1,8 @@
-pkgbase = opencode
-	pkgdesc = The open source coding agent
+pkgbase = opencode-ocd
+	pkgdesc = Downstream opencode build with websocket recovery and ocd daemon wrapper
 	pkgver = 1.15.13
 	pkgrel = 2
-	url = https://github.com/anomalyco/opencode
+	url = https://github.com/LLJY/opencode
 	arch = x86_64
 	license = MIT
 	checkdepends = nodejs-lts-jod
@@ -10,7 +10,7 @@ pkgbase = opencode
 	makedepends = git
 	options = !debug
 	options = !strip
-	source = git+https://github.com/anomalyco/opencode.git#tag=v1.15.13
+	source = opencode::git+https://github.com/anomalyco/opencode.git#tag=v1.15.13
 	source = downstream-1.15.13.patch
 	source = opencode-daemon
 	source = opencode-daemon.service
@@ -21,7 +21,7 @@ pkgbase = opencode
 	b2sums = e6a605c6838925a84f6cedbabf7dd02923e83e12c492db08bf58141ae08d46d1d046af5765f099d1d804aea38a84f5d563ae34abeea5d5fb3142d2894ddfe480
 	b2sums = a29664104e1ee73ca0aee1d633e9095d92a57c92787f8d8740bdb7211ba3205782ed8677f539bdb8cae3dd75a3694be3132e185fa3fc4b3f401e1f88eb776101
 
-pkgname = opencode
+pkgname = opencode-ocd
 	depends = curl
 	depends = glibc
 	depends = icu
@@ -29,9 +29,15 @@ pkgname = opencode
 	depends = tar
 	optdepends = wl-clipboard: clipboard support on Wayland
 	optdepends = xclip: clipboard support on X11
+	provides = opencode
+	conflicts = opencode
+	conflicts = opencode-bin
+	conflicts = opencode-git
 
-pkgname = opencode-daemon
+pkgname = opencode-ocd-daemon
 	pkgdesc = Systemd user service wrapper for opencode
 	license = 0BSD
-	depends = opencode=1.15.13-2
+	depends = opencode-ocd=1.15.13-2
 	depends = systemd
+	provides = opencode-daemon
+	conflicts = opencode-daemon

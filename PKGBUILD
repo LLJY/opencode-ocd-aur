@@ -1,16 +1,15 @@
-# Maintainer: Carl Smedstad <carsme@archlinux.org>
-# Maintainer: Sven-Hendrik Haase <svenstaro@archlinux.org>
+# Maintainer: Lucas Lee Jing Yi
 
-pkgbase=opencode
+pkgbase=opencode-ocd
 pkgname=(
-  'opencode'
-  'opencode-daemon'
+  'opencode-ocd'
+  'opencode-ocd-daemon'
 )
 pkgver=1.15.13
 pkgrel=2
-pkgdesc='The open source coding agent'
+pkgdesc='Downstream opencode build with websocket recovery and ocd daemon wrapper'
 arch=('x86_64')
-url='https://github.com/anomalyco/opencode'
+url='https://github.com/LLJY/opencode'
 license=('MIT')
 checkdepends=(
   'nodejs-lts-jod'
@@ -24,7 +23,7 @@ options=(
   '!strip'
 )
 source=(
-  "git+$url.git#tag=v$pkgver"
+  "opencode::git+https://github.com/anomalyco/opencode.git#tag=v$pkgver"
   'downstream-1.15.13.patch'
   'opencode-daemon'
   'opencode-daemon.service'
@@ -37,18 +36,18 @@ b2sums=('fddf7bb60f5d3f5a0c1790798e73349934d2b12646542aa66095368293ddeff627b10a7
         'a29664104e1ee73ca0aee1d633e9095d92a57c92787f8d8740bdb7211ba3205782ed8677f539bdb8cae3dd75a3694be3132e185fa3fc4b3f401e1f88eb776101')
 
 prepare() {
-  cd $pkgbase
+  cd opencode
   patch -Np1 -i ../downstream-1.15.13.patch
   bun install --frozen-lockfile --ignore-scripts
 }
 
 build() {
-  cd $pkgbase/packages/opencode
+  cd opencode/packages/opencode
   OPENCODE_VERSION=$pkgver bun run ./script/build.ts --single --baseline --skip-install
 }
 
 check() {
-  cd $pkgbase/packages/opencode
+  cd opencode/packages/opencode
 
   # I _really_ tried to make the tests work but I'm getting 100s of failures, mostly due to this I think:
   # https://github.com/oven-sh/bun/issues/30014
@@ -60,7 +59,9 @@ check() {
   # bun test --timeout=20000 --parallel
 }
 
-package_opencode() {
+package_opencode-ocd() {
+  provides=('opencode')
+  conflicts=('opencode' 'opencode-bin' 'opencode-git')
   depends=(
     'curl'
     'glibc'
@@ -73,7 +74,7 @@ package_opencode() {
     'xclip: clipboard support on X11'
   )
 
-  cd $pkgbase
+  cd opencode
   case $CARCH in
   aarch64) dir=opencode-linux-arm64 ;;
   x86_64) dir=opencode-linux-x64-baseline ;;
@@ -88,11 +89,13 @@ package_opencode() {
     | install -vDm644 /dev/stdin "$pkgdir/usr/share/zsh/site-functions/_opencode"
 }
 
-package_opencode-daemon() {
+package_opencode-ocd-daemon() {
   pkgdesc='Systemd user service wrapper for opencode'
   license=('0BSD')
+  provides=('opencode-daemon')
+  conflicts=('opencode-daemon')
   depends=(
-    "opencode=$pkgver-$pkgrel"
+    "opencode-ocd=$pkgver-$pkgrel"
     'systemd'
   )
 
